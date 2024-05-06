@@ -18,7 +18,7 @@ def write_man_README(title="spin.systems"):
     Store a representation with links from the manifest `qu.ssm`
     """
     df = merge(alias_df, ssm.as_df())
-    domain_vals = ["cal", "log", "conf", "pore", "ocu", "arc", "qrx", "erg", "opt"]
+    domain_vals = ["cal", "log", "conf", "cog", "ocu", "arc", "qrx", "erg", "opt"]
     domain_vals += ["poll", "arb", "reed", "noto", "plot", "doc", "labs"]
     df = concat([df.query(f"domain == '{d}'") for d in domain_vals])
     list_entries = list(map(lambda r: process_df_row(r[1]), df.iterrows()))
