@@ -5,9 +5,7 @@ import markdown
 __all__ = ["convert_markdown"]
 
 
-pymd_extensions = (
-    "fenced_code codehilite sane_lists def_list admonition toc markdown_katex".split()
-)
+pymd_extensions = "fenced_code codehilite sane_lists def_list admonition toc markdown_katex ocxsect".split()
 extension_configs = {
     "markdown_katex": {"no_inline_svg": True, "insert_fonts_css": False},
 }
