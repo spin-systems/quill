@@ -1,5 +1,11 @@
 image: "python:3.12"
 
+# This file is all the GitLab "quill" project needs: quill itself is installed
+# from PyPI, hash-locked by ci/requirements-ci.txt at a fixed commit of the
+# canonical repo (github.com/spin-systems/quill). Bump the SHA to upgrade.
+variables:
+  QL_LOCK_URL: "https://raw.githubusercontent.com/spin-systems/quill/455bb3de0bab08ec4a350d8dd59dec4eebf78042/ci/requirements-ci.txt"
+
 before_script:
   - eval "$(ssh-agent -s)"
     # Following: https://serverfault.com/questions/856194/securely-add-a-host-e-g-github-to-the-ssh-known-hosts-file
@@ -16,13 +22,17 @@ before_script:
   - ssh-add <(echo "${SSH_priv_key_GitHub}" | base64 --decode)
   - git config --global user.email "${git_email}"
   - git config --global user.name "${full_name}"
-  - python3.12 -m pip install "ql"
+  - python3.12 -m pip install --require-hashes -r "${QL_LOCK_URL}"
 
 stages:
   - QL
 
 quill:
   stage: QL
+  # Deploys every site: run only for master (including the pipeline trigger
+  # sent by site repos), never for other branches or merge requests.
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
   script:
   - python3.12 -c "import markdown as md; test_md1 = md.markdown('''\`\`\`sh\nls\n\`\`\`''', extensions=['fenced_code']); print(test_md1)"
   - python3.12 -c "import markdown as md; test_md2 = md.markdown('''\`\`\`py\nprint(1)\n\`\`\`''', extensions='fenced_code codehilite sane_lists'.split()); print(test_md2)"
